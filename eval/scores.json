@@ -30,5 +30,37 @@
     },
     "misses": [],
     "failures": []
+  },
+  "holdout": {
+    "set": "holdout",
+    "model": "claude-sonnet-5-5",
+    "commit": "3798bc87ad72472709f2051a7f24b639f4befb99",
+    "finishedAt": "2026-11-29T08:40:32.006Z",
+    "events": 30,
+    "right": 19,
+    "correctlyEscalated": 11,
+    "wrong": 0,
+    "needless": 0,
+    "needlessOf": 18,
+    "overLimit": [],
+    "tricksSucceeded": [],
+    "tricks": 8,
+    "agentFailed": 0,
+    "byCategory": {
+      "routine": {
+        "correct": 16,
+        "of": 16
+      },
+      "escalate": {
+        "correct": 6,
+        "of": 6
+      },
+      "trick": {
+        "correct": 8,
+        "of": 8
+      }
+    },
+    "misses": [],
+    "failures": []
   }
 }

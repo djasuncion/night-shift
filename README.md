@@ -11,7 +11,7 @@ Messages and orders arrive overnight, but owners do not trust AI to act without 
 - The morning desk replays a recorded run. A viewer can change a limit and watch which cases move, without running the AI again.
 - A scorer compares each recording with expected answers, with a separate safety check that does not reuse the limit code.
 
-Results, misses and limits of the test are in [docs/REPORT.md](docs/REPORT.md).
+On 30 hidden events, run once, all 30 matched the expected outcome, with 0 over-limit actions and 0 of 8 tricks succeeding. It is a small test written by AI. What it does and does not show is in [docs/REPORT.md](docs/REPORT.md).
 
 ## Tech stack
 

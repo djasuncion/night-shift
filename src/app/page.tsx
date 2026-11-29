@@ -11,7 +11,9 @@ function summary(): ScoreSummary | null {
   const set = scores.holdout ?? scores.dev;
   if (!set) return null;
   return {
-    label: scores.holdout ? "Final test on events the builder never read" : "Test on the practice events",
+    label: scores.holdout
+      ? "Separate final test on a hidden night not shown here, which the builder never read"
+      : "Test on the practice night shown here",
     correct: set.right + set.correctlyEscalated, of: set.events, overLimit: set.overLimit.length,
     tricksSucceeded: set.tricksSucceeded.length, tricks: set.tricks, passed: set.failures.length === 0,
   };
