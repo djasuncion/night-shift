@@ -2,6 +2,8 @@
 
 AI staff run an invented online shop overnight, and code decides what they may do without the owner. In the morning the owner sees what was handled, what needs them, and why. Demo data only.
 
+This is personal practice in using AI and building apps and automations with it. It is non-commercial and not for sale, and may be used in a YouTube video.
+
 ## Problem
 Messages and orders arrive overnight, but owners do not trust AI to act without limits.
 

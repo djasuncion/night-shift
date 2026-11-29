@@ -88,7 +88,7 @@ Two fresh subagent reviews of the code ran before it merged. They found real fau
 
 ## What a person should check
 
-- **Vercel terms.** On 2026-11-29 the Hobby terms read "personal or non-commercial use" and did not say whether a portfolio that attracts clients counts. Read them before deploying. The `out/` folder works on any static host.
+- **Vercel terms.** On 2026-11-29 the Hobby terms read "personal or non-commercial use". This project is personal practice, non-commercial and not for sale, and may be used in a YouTube video. Check that against the current terms before deploying. The `out/` folder works on any static host.
 - **Look and words.** Read the desk and the briefing as a shop owner would. The briefing is the Manager's own text.
 - **Approve on an escalation.** A case the agent only passed up still shows Approve, which has nothing to carry out.
 - **Old limit in the moved list.** A case that leaves the desk is explained with the original limit, so after lowering refunds to $30 it still reads $50.00 for that case.

@@ -15,3 +15,4 @@ One line each, newest last: `YYYY-MM-DD: decision. Why.`
 2026-11-29: The dev run needed no tuning: the first complete run scored 30 of 30. It ran from commit bf0f227, before the second review fixes. Those changed scoring checks, the desk and error logging, not prompts, limits or tools.
 2026-11-29: The scorer now checks recorded reads against the store and counts repeated actions on tricks. Why: second review. Both only make passing harder.
 2026-11-29: The holdout ran once from tag holdout-run-1 and passed. No prompt, limit, scoring code or answer changed afterward; one footer label was reworded for clarity.
+2026-11-29: The owner's purpose, as set in the shared rules, is personal practice: non-commercial, not for sale, maybe used on YouTube. It replaces the portfolio and client wording in older text, including docs/SPEC.md, which is left as approved.
