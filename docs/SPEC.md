@@ -1,6 +1,6 @@
 # Spec: The Night Shift, V1
 
-Status: Draft
+Status: Approved
 
 Source: `docs/BRIEF.md`. Shared rules: `F:/dev/showcase/AGENTS.md`. Only the owner changes the status to `Approved`.
 
