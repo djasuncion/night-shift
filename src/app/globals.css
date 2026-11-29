@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+@theme {
+  --color-paper: #f3ecdd;
+  --color-paper-dark: #e9dfc9;
+  --color-sheet: #fcf8ee;
+  --color-ink: #1f1b16;
+  --color-ink-soft: #544c40;
+  --color-need: #a1261b;
+  --color-done: #1f5c3a;
+  --font-serif: "Newsreader Variable", Georgia, serif;
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; }
+mark { background: #f6dc7a; color: inherit; }
+:focus-visible { outline: 3px solid #1c4f9c; outline-offset: 3px; }
+
+@layer components {
+  .label { font-size: 0.875rem; font-weight: 700; color: var(--color-ink-soft); }
+  .tag { border: 1px solid var(--color-ink); padding: 0.125rem 0.625rem; }
+  /* A paper sheet with a folder tab. */
+  .sheet {
+    position: relative; display: block; background: var(--color-sheet); border: 1px solid #cdbf9f; padding: 1.25rem;
+    box-shadow: 0 1px 0 #cdbf9f, 0 10px 24px -18px rgb(31 27 22 / 0.5);
+  }
+  article.sheet::before {
+    content: ""; position: absolute; top: -0.75rem; left: 1rem; width: 7rem; height: 0.75rem;
+    background: var(--color-sheet); border: 1px solid #cdbf9f; border-bottom: 0; border-radius: 6px 6px 0 0;
+  }
+  article.sheet { animation: arrive 0.25s ease-out; }
+  .stamp {
+    flex-shrink: 0; border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px; margin: 3px;
+    padding: 0.125rem 0.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem;
+    transform: rotate(-4deg); animation: stamp 0.3s ease-out;
+  }
+}
+
+@keyframes stamp { from { transform: rotate(-4deg) scale(1.35); } to { transform: rotate(-4deg) scale(1); } }
+@keyframes arrive { from { translate: 0 8px; } to { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stamp, article.sheet { animation: none; }
+}
