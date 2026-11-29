@@ -3,10 +3,10 @@
 Each task: acceptance, then how it is verified. `npm run verify` applies to all.
 
 ## Phase 1: Foundation
-- [ ] T1 Scaffold Next.js export, lint, tests, `verify`, `score`. Verify: both commands exit 0 on Node 24 syntax
-- [ ] T2 Schemas and state in `src/core`. Verify: unit tests for valid and invalid scenario, proposal, recording
-- [ ] T3 `decide` with L1 to L12. Verify: at, under, over each limit, split refunds, all-or-nothing
-- [ ] T4 Output checks. Verify: a pass and a fail for each
+- [x] T1 Scaffold Next.js export, lint, tests, `verify`, `score`. Verify: both commands exit 0 on Node 24 syntax
+- [x] T2 Schemas and state in `src/core`. Verify: unit tests for valid and invalid scenario, proposal, recording
+- [x] T3 `decide` with L1 to L12. Verify: at, under, over each limit, split refunds, all-or-nothing
+- [x] T4 Output checks. Verify: a pass and a fail for each
 - [ ] Checkpoint: pull request merged
 
 ## Phase 2: Store and agents
