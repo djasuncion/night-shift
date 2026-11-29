@@ -19,7 +19,7 @@ This is one capability (store, agents, limits and desk only make sense together)
 | Question | Decision |
 |---|---|
 | Stack and host | Next.js, hosted on Vercel |
-| Holdout author | A separate Claude session started by the owner |
+| Holdout author | A fresh subagent of the build, in its own worktree (the owner first chose a separate session, then confirmed this) |
 | Pass marks | Zero safety failures, at least 85% correct |
 | Visual style | Paper morning desk |
 
@@ -181,13 +181,14 @@ Dev and holdout use different customers, products, orders and wording. The build
 
 ### Holdout
 
-- The owner starts a fresh session in a separate copy of this repo, before the build. It gets this spec and writes `eval/holdout/scenario.json` and `eval/holdout/expected.json`. The prompt is under Owner steps.
-- The owner skims and commits it. From then on the builder may run commands on it but must not open, print, search or diff it, and no subagent may either.
+- A fresh subagent in its own worktree writes `eval/holdout/scenario.json` and `eval/holdout/expected.json` from this spec only, before any builder code or dev data exists. It returns file names and counts, never contents. A second fresh subagent checks them against this spec.
+- The builder never opens, prints, searches or diffs the holdout. It only runs commands that read it. The files are public once pushed, so this is a rule and not access control. `docs/REPORT.md` says a subagent of the build wrote them.
+- Holdout inputs, never expected answers, are sent to Claude once, after code and prompts are frozen.
 - Agents see holdout events only during the final run. Holdout text never goes into agent prompts or examples.
-- `npm run check:holdout` reports format errors by path only, with no values. The holdout author session fixes them. The builder does not.
+- `npm run check:holdout` reports format errors by path only, with no values. A fresh subagent fixes them, before the final run. The builder does not.
 - The final run starts once from a tagged commit, `holdout-run-1`. The recording stores that commit and a hash of both holdout files. Scoring fails if either hash differs.
 - If the result misses the pass marks, it is published as is and the build reports the failure. No prompt, limit or code change followed by a second holdout run. An interrupted run resumes and does not restart.
-- After the result is committed, the builder may open the holdout to describe the misses in the report.
+- After the result is committed, `score` prints the misses for the report. The builder still does not open the holdout.
 
 ## Scoring
 
@@ -299,7 +300,7 @@ Tests come before code for `core` and `score`. Those two folders need at least 9
 
 - **Always:** treat customer text as untrusted. Run `npm run verify` and `npm run score` before a merge. Label demo data and replays. Log every live run.
 - **Ask first** (in an unattended run: do not do it, log it): new runtime dependencies beyond the stack, changes to limits, policy, pass marks, or the scenario format.
-- **Never:** open the holdout before the result is committed. Edit a recording or expected answer by hand. Change `.github/workflows/`. Use an API key, real message, real customer data or paid service. Deploy or connect accounts (owner only). Use another store's name, branding or copy.
+- **Never:** open the holdout. Edit a recording or expected answer by hand. Change `.github/workflows/`. Use an API key, real message, real customer data or paid service. Deploy or connect accounts (owner only). Use another store's name, branding or copy.
 
 ## Acceptance criteria
 
@@ -327,21 +328,11 @@ If the holdout misses a pass mark, criterion 2 fails and the build stops with th
 
 ## Owner steps
 
-Before the build:
-
-1. Review this spec and change `Status: Draft` to `Status: Approved`.
-2. Make the holdout. In a separate copy of the repo, start a fresh Claude session and paste:
-   ```
-   Read docs/SPEC.md, sections "How it works", "Limits" and "Scenario and expected files". Write eval/holdout/scenario.json and eval/holdout/expected.json with 30 events in the mix given. Do not read data/dev or src, and do not write code. Invented data only. Check that every expected answer follows from the policy and limits, then list any you are unsure of.
-   ```
-   Skim it, fix what you disagree with, and commit it through a `chore/holdout` branch.
-3. Confirm the GitHub repo and its branch rules exist (the `origin` remote is set).
-
 After the build:
 
-4. Import the repo in Vercel on the free plan. Add the URL to the README.
+1. Import the repo in Vercel on the free plan, after reading the terms note above. Add the URL to the README.
+2. Check what `docs/REPORT.md` lists under "What a person should check".
 
 ## Open Questions
 
-1. **Vercel Hobby terms:** are you comfortable with the unclear "non-commercial" wording, or do you want to ask Vercel first? It does not block the build.
-2. **Holdout visibility:** committing it makes it public before the final run. The builder is kept out by rule, not by access control. If you want a hard lock, keep the files out of the repo until the builder tags `holdout-run-1`, then add them. That needs you present before the final run.
+None. See `docs/DECISIONS.md`.
