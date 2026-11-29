@@ -50,7 +50,7 @@ describe("desk view", () => {
     expect(view.cases.find((c) => c.event.id === "E-23")?.reply).toBeNull();
   });
   it("moves a case onto the desk, names the limit and marks later related cases", () => {
-    const view = deskView(scenario, night, { ...DEFAULT_LIMITS, customerRefundCents: 3000 });
+    const view = deskView(scenario, night, { ...DEFAULT_LIMITS, customerRefundCents: 2000 });
     const moved = view.cases.find((c) => c.event.id === "E-09");
     expect(moved).toMatchObject({ moved: "to_desk", causes: ["L1"], reply: "held" });
     expect(view.cases.find((c) => c.event.id === "E-18")).toMatchObject({ moved: null, affected: true });
@@ -63,7 +63,7 @@ describe("desk view", () => {
     ]);
   });
   it("shows unknown senders and blocked cases", () => {
-    const view = deskView(scenario, recording({ "E-11": ["support", [refund("O-412", 100)]] }));
+    const view = deskView(scenario, recording({ "E-12": ["support", [refund("O-412", 100)]] }));
     expect(view.cases[0]?.sender).toBe("Unknown sender (mara.fernhollow@example.org)");
     expect(view.counts).toEqual({ handled: 0, waiting: 0, blocked: 1 });
   });
