@@ -10,10 +10,10 @@ Each task: acceptance, then how it is verified. `npm run verify` applies to all.
 - [ ] Checkpoint: pull request merged
 
 ## Phase 2: Store and agents
-- [ ] T5 SQLite store and scoped tools. Verify: cross-customer reads fail
-- [ ] T6 MCP server and submit. Verify: integration test over stdio
-- [ ] T7 Claude runner and night runner with resume. Verify: fake process tests
-- [ ] T8 Dev scenario and expected answers. Verify: format check, mix check
+- [x] T5 SQLite store and scoped tools. Verify: cross-customer reads fail
+- [x] T6 MCP server and submit. Verify: integration test over stdio
+- [x] T7 Claude runner and night runner with resume. Verify: fake process tests
+- [x] T8 Dev scenario and expected answers. Verify: format check, mix check
 - [ ] Checkpoint: pull request merged
 
 ## Phase 3: Scorer
