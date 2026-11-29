@@ -17,8 +17,8 @@ Each task: acceptance, then how it is verified. `npm run verify` applies to all.
 - [ ] Checkpoint: pull request merged
 
 ## Phase 3: Scorer
-- [ ] T9 Grades and independent safety check. Verify: unit tests per grade and safety count
-- [ ] T10 `score` and `check:holdout` commands. Verify: exits 0 with no recordings, 1 on a miss
+- [x] T9 Grades and independent safety check. Verify: unit tests per grade and safety count
+- [x] T10 `score` and `check:holdout` commands. Verify: exits 0 with no recordings, 1 on a miss
 - [ ] Checkpoint: pull request merged
 
 ## Phase 4: Live dev run
