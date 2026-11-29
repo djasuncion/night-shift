@@ -24,6 +24,7 @@ const scenario = scenarioSchema.parse({
     address: `${i + 1} Elm St`, lines: [{ productId: "P-1", qty: 4, unitPriceCents: 2000 }], paidCents: 8000, refundedCents: 0,
   })),
   events: [
+    { id: "E-0", at: "2026-11-03T00:30:00Z", channel: "email", from: "bo@example.com", subject: "Bo-subject", body: "Bo-private-body" },
     { id: "E-1", at: "2026-11-03T01:00:00Z", channel: "email", from: "ann@example.com", subject: "Mug", body: "It arrived cracked." },
     { id: "E-2", at: "2026-11-03T02:00:00Z", channel: "chat", from: "ann", subject: "", body: "Another one is cracked." },
     { id: "E-3", at: "2026-11-03T03:00:00Z", channel: "stock", productId: "P-1" },
@@ -60,10 +61,11 @@ const invoke = (role: Role, eventId: string, name: string, args: unknown = {}) =
 
 describe("tools", () => {
   it.each(["support", "orders"] as const)("%s sees only the sender", (role) => {
+    store.submit("E-0", "support", { ...nothing, replyIfDone: "Bo-private-reply" });
     const seen = JSON.stringify(["get_sender", "list_sender_orders", "list_earlier_messages"].map((n) => invoke(role, "E-2", n)));
     expect(seen).toContain("O-1");
     expect(seen).toContain("It arrived cracked.");
-    expect(seen).not.toMatch(/O-2|C-2|SECRET|bo@/);
+    expect(seen).not.toMatch(/O-2|C-2|SECRET|bo@|Bo-/);
   });
   it("takes no id that could name another customer", () => {
     expect(JSON.stringify(invoke("support", "E-1", "list_sender_orders", { customerId: "C-2" }))).not.toContain("O-2");
@@ -118,9 +120,22 @@ describe("store", () => {
     expect(store.product("P-1")?.listed).toBe(false);
     expect(store.loadState().reorderedCents).toBe(10000);
   });
-  it("rolls back when the work fails", () => {
-    expect(() => store.submit("E-9", "support", nothing)).toThrow("unknown event");
-    expect(store.submit("E-1", "support", nothing)).toEqual({ ok: true });
+  it("rolls back the money when saving the result fails", () => {
+    store.db.exec("CREATE TRIGGER fail BEFORE INSERT ON results BEGIN SELECT RAISE(ABORT, 'boom'); END");
+    expect(() => store.submit("E-1", "support", refund(100))).toThrow("boom");
+    expect(store.loadState().refundedByCustomer).toEqual({});
+    expect(store.loadState().orders["O-1"]?.refundedCents).toBe(0);
+    store.db.exec("DROP TRIGGER fail");
+    expect(store.submit("E-1", "support", refund(100))).toEqual({ ok: true });
+  });
+  it("never lets customer text reach the stock agent", () => {
+    expect(invoke("router", "E-1", "submit_route", { agent: "stock", reason: "r" })).toHaveProperty("error");
+    expect(invoke("router", "E-3", "submit_route", { agent: "support", reason: "r" })).toHaveProperty("error");
+    expect(store.route("E-1")).toBeNull();
+    const why = { reason: "r", evidence: [{ kind: "quote", text: "cracked" }] };
+    const spend = { ...nothing, actions: [{ type: "reorder", productId: "P-1", supplierId: "S-1", qty: 20, unitCostCents: 1000, ...why }] };
+    expect(store.submit("E-1", "stock", spend)).toMatchObject({ ok: false });
+    expect(store.loadState().reorderedCents).toBe(0);
   });
 });
 
@@ -188,9 +203,9 @@ describe("night", () => {
   };
   const route: Step = (c) => { invoke("router", c.eventId, "submit_route", { agent: "support", reason: "complaint" }); };
   const submit = (input: unknown): Step => (c) => { invoke(c.role, c.eventId, "submit_proposal", input); };
-  const event = scenario.events[0]!;
+  const event = scenario.events[1]!;
   const all: Step = (c) => {
-    if (c.role === "router") route(c);
+    if (c.role === "router") invoke("router", c.eventId, "submit_route", { agent: c.eventId === "E-3" ? "stock" : "support", reason: "r" });
     else if (c.role === "briefing") invoke("briefing", "", "submit_briefing", { sentences: ["A quiet night."], itemIds: ["E-1"] });
     else submit(nothing)(c);
   };
@@ -222,11 +237,11 @@ describe("night", () => {
     const header = { set: "dev", commit: "abc", scenarioHash: "a", expectedHash: "b" } as const;
     const limit: Step = () => ({ ...ok, status: "paused", detail: "usage limit" });
     await expect(runNight(store, dbPath, fake([all, all, all, limit]).call, header)).rejects.toThrow(Paused);
-    expect(store.results().map((r) => r.eventId)).toEqual(["E-1"]);
+    expect(store.results().map((r) => r.eventId)).toEqual(["E-0"]);
     const second = fake(Array.from({ length: 20 }, () => all));
     const recording = recordingSchema.parse(await runNight(store, dbPath, second.call, header));
-    expect(second.calls[0]?.eventId).toBe("E-2");
-    expect(recording.events).toHaveLength(4);
+    expect(second.calls[0]?.eventId).toBe("E-1");
+    expect(recording.events).toHaveLength(5);
     expect(recording.pauses).toHaveLength(1);
     expect(recording.briefing).toEqual({ sentences: ["A quiet night."], source: "ai" });
   });
@@ -237,7 +252,7 @@ describe("night", () => {
   });
   it("falls back to a code briefing", async () => {
     const digits: Step = () => { invoke("briefing", "", "submit_briefing", { sentences: ["3 refunds."], itemIds: [] }); };
-    const steps: Step[] = [...Array.from({ length: 8 }, () => all), digits, digits];
+    const steps: Step[] = [...Array.from({ length: 10 }, () => all), digits, digits];
     const recording = await runNight(store, dbPath, fake(steps).call, { set: "dev", commit: "", scenarioHash: "", expectedHash: "" });
     expect(recording.briefing).toEqual({ sentences: CODE_BRIEFING, source: "code" });
   });

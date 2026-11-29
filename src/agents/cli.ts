@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { recordingSchema, scenarioSchema } from "../core/schema";
+import { checkSet } from "../score/check-set";
 import { Store } from "../store/store";
 import { callClaude, MODEL } from "./claude";
 import { Paused, runNight } from "./night";
@@ -38,15 +39,19 @@ if (existsSync(dbPath) && !values.resume) {
   old.close();
   rmSync(dbPath);
 }
+const scenario = scenarioSchema.parse(JSON.parse(read("scenario.json")));
+const problems = checkSet(scenario, JSON.parse(read("expected.json")));
+if (problems.length > 0) throw new Error(`${problems.length} format problems, run npm run check:holdout`);
 const fresh = !existsSync(dbPath);
 const store = new Store(dbPath);
 if (fresh) {
-  store.seed(scenarioSchema.parse(JSON.parse(read("scenario.json"))));
+  store.seed(scenario);
   store.setMeta("commit", commit);
 } else if (store.getMeta("commit") !== commit) {
   throw new Error(`this night started from ${store.getMeta("commit")}, resume from that commit`);
 }
 
+if (store.getMeta("unsafe")) throw new Error(`this night stopped for safety and cannot resume: ${store.getMeta("unsafe")}`);
 const cwd = mkdtempSync(join(tmpdir(), "night-shift-"));
 try {
   const header = { set, commit, scenarioHash: hash(read("scenario.json")), expectedHash: hash(read("expected.json")) } as const;

@@ -8,3 +8,7 @@ One line each, newest last: `YYYY-MM-DD: decision. Why.`
 2026-11-29: `reply` is two fields on the proposal, not an action. Why: every reply needs a done and a held version. A stock reply is rejected by the output checks.
 2026-11-29: Addresses are graded ignoring capitals and extra spaces. Why: decided before any run, a typed address is not an exact string.
 2026-11-29: `score` prints the misses for a recorded set. Why: the builder must not open the holdout, and the report needs the misses.
+2026-11-29: Code, not only the Manager prompt, keeps the Stock agent to stock alerts and every other message away from it. Why: first review found customer text could reach reorders.
+2026-11-29: Engine, scorer and desk go in one pull request. Why: stacked branches and squash merges would conflict.
+2026-11-29: shadcn/ui button and input were copied from the registry by hand, and fonts come from @fontsource (open licensed). Why: the shadcn installer fails on npm 12, and fonts must be bundled.
+2026-11-29: The shared rules path in AGENTS.md and the docs stays. Why: it was already public on main and names no person or client.

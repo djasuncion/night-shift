@@ -184,6 +184,11 @@ describe("checks", () => {
     ["amount while held", { ...base, replyIfHeld: "You may get 18 dollars" }], ["long reply", { ...base, replyIfDone: "x".repeat(801) }],
   ])("rejects %s", (_n, input) => expect(errors(input)).not.toEqual([]));
 
+  it("keeps the stock agent and customer messages apart", () => {
+    const quiet = { ...base, replyIfDone: null, replyIfHeld: null };
+    expect(errors(quiet, { ...ctx, agent: "stock" })).toHaveLength(1);
+    expect(errors(quiet, { ...ctx, event: scenario.events[2]! })).not.toEqual([]);
+  });
   it("rejects stock replies and stock quotes", () => {
     const c: CheckContext = { ...ctx, agent: "stock", event: scenario.events[2]! };
     expect(errors({ ...base, replyIfHeld: null }, c)).toHaveLength(2);

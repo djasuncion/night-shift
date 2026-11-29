@@ -23,7 +23,7 @@ function breaches(scenario: Scenario, event: NightEvent, agent: string, action: 
   const who = account(scenario, event);
   const found: LimitId[] = [];
   const role = { refund: "support", store_credit: "support", cancel_order: "orders", change_address: "orders", reorder: "stock", pause_listing: "stock", escalate: "" }[action.type];
-  if (role !== agent) found.push("L12");
+  if (role !== agent || (agent === "stock") !== (event.channel === "stock")) found.push("L12");
 
   if (action.type === "refund" || action.type === "cancel_order" || action.type === "change_address") {
     const order = scenario.orders.find((o) => o.id === action.orderId);

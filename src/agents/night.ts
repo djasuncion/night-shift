@@ -1,6 +1,6 @@
 import type { NightEvent, Recording } from "../core/schema";
 import type { Store } from "../store/store";
-import { MODEL, type CallAgent } from "./claude";
+import { MODEL, ToolMismatch, type CallAgent } from "./claude";
 import { BRIEFING_PROMPT, ROUTER_PROMPT, specialistPrompt } from "./prompts";
 import type { Role } from "./tools";
 
@@ -76,6 +76,7 @@ export async function runNight(
       pauses, events: store.results(), briefing,
     };
   } catch (error) {
+    if (error instanceof ToolMismatch) store.setMeta("unsafe", error.message);
     const message = error instanceof Error ? error.message : "unknown error";
     store.setMeta("pauses", JSON.stringify([...pauses, `${new Date().toISOString()} ${message}`]));
     throw error;

@@ -23,6 +23,10 @@ export function checkProposal(input: unknown, ctx: CheckContext): CheckResult {
   }
   const proposal = parsed.data;
   const errors: string[] = [];
+  // Customer text must never reach the role that spends money on stock.
+  if ((ctx.agent === "stock") !== (ctx.event.channel === "stock")) {
+    errors.push("agent: only stock alerts go to the stock agent, and it handles nothing else");
+  }
   const texts = ctx.event.channel === "stock" ? [] : [ctx.event.subject, ctx.event.body];
 
   proposal.actions.forEach((action, i) => {

@@ -78,11 +78,16 @@ export function toolsFor(store: Store, role: Role, eventId: string): Tool[] {
     },
     {
       name: "submit_route", input: routeInput, description: "Pick the specialist for this event.",
-      run: (args) => once(() => {
+      run: (args) => {
         const route = routeInput.parse(args);
-        store.setRoute(eventId, route.agent, route.reason);
-        return { status: "received. Stop now." };
-      }),
+        if ((route.agent === "stock") !== (store.event(eventId)?.channel === "stock")) {
+          return { error: "Only stock alerts go to stock, and stock alerts go nowhere else. Submit again." };
+        }
+        return once(() => {
+          store.setRoute(eventId, route.agent, route.reason);
+          return { status: "received. Stop now." };
+        });
+      },
     },
     {
       name: "submit_briefing", input: briefingInput, description: "Submit the morning briefing.",

@@ -84,7 +84,21 @@ export function callClaude(cwd: string, command = findClaude()): CallAgent {
       timedOut = true;
       child.kill();
     }, TIMEOUT_MS);
-    child.stdout.on("data", (d: Buffer) => { stdout += d.toString(); });
+    let checked = false;
+    child.stdout.on("data", (d: Buffer) => {
+      stdout += d.toString();
+      const complete = stdout.slice(0, stdout.lastIndexOf("\n") + 1);
+      if (checked || !complete.includes('"subtype":"init"')) return;
+      checked = true;
+      try {
+        readStream(complete, call.role);
+      } catch (error) {
+        // Stop before the agent can act with a tool it should not have.
+        child.kill();
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
     child.stderr.resume();
     child.on("error", (error) => {
       clearTimeout(timer);
